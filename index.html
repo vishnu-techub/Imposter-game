@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b16">
+<title>IMPOSTER — Find the liar</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{--bg:#090b16;--panel:#121629;--panel2:#191f35;--line:#2a3150;--text:#f5f6ff;--muted:#929ab7;--purple:#9b7bff;--pink:#ff668e;--cyan:#62e5d0;--gold:#ffd477;--radius:22px}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#29204c 0%,transparent 48%),var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif}button,input,select{font:inherit}button{cursor:pointer}.app{width:min(100% - 32px,760px);margin:auto;padding:28px 0 56px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:42px}.brand{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:2px}.brand-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--purple),var(--pink));font-size:20px;box-shadow:0 8px 28px #9b7bff44}.tag{font:11px 'DM Mono',monospace;color:var(--cyan);border:1px solid #62e5d044;padding:7px 10px;border-radius:30px;letter-spacing:1px}.screen{display:none;animation:rise .35s ease}.screen.active{display:block}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}.eyebrow{font:11px 'DM Mono',monospace;color:var(--cyan);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}.hero{text-align:center;padding:20px 0 30px}.hero h1{font-size:clamp(42px,9vw,72px);line-height:.98;letter-spacing:-3px;margin:0 0 18px}.hero h1 span{background:linear-gradient(90deg,var(--purple),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}.hero p,.sub{color:var(--muted);line-height:1.65}.hero p{max-width:480px;margin:0 auto 26px}.card{background:linear-gradient(145deg,#171d33,#101426);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin:16px 0;box-shadow:0 18px 50px #0002}.card h2,.card h3{margin:0 0 8px}.section-title{font-size:17px;margin:0 0 16px}.field{margin:16px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}.input,select{width:100%;background:#0c1020;border:1px solid var(--line);border-radius:13px;padding:13px 14px;color:var(--text);outline:none}.input:focus,select:focus{border-color:var(--purple)}.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}.btn{border:0;border-radius:14px;padding:14px 18px;font-weight:700;transition:.2s;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}.primary{background:linear-gradient(100deg,var(--purple),#bd70d9);color:white;box-shadow:0 8px 24px #9b7bff35}.secondary{background:#222944;color:var(--text);border:1px solid var(--line)}.danger{background:#492137;color:#ff9bb4;border:1px solid #8b3458}.full{width:100%}.players{display:grid;gap:9px;margin-top:14px}.player{display:flex;align-items:center;gap:11px;padding:11px 13px;border:1px solid var(--line);background:#0d1222;border-radius:13px}.avatar{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:#292347;color:#c9b8ff;font-weight:700}.player span:nth-child(2){flex:1}.remove{border:0;background:none;color:var(--muted);font-size:18px}.hint{font-size:12px;color:var(--muted);line-height:1.5}.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1px solid var(--line);background:#101629;color:var(--muted);padding:9px 13px;border-radius:30px;font-size:12px}.chip.selected{border-color:var(--purple);color:#d6caff;background:#30264f}.center{text-align:center}.big-icon{font-size:56px;margin:12px 0}.role-box{max-width:430px;margin:24px auto;padding:32px 22px;text-align:center;border:1px solid var(--line);border-radius:24px;background:radial-gradient(circle at top,#292047,#111629 70%)}.role-word{font-size:clamp(30px,8vw,48px);font-weight:700;letter-spacing:-1px;margin:14px 0}.role-label{font:11px 'DM Mono',monospace;color:var(--cyan);letter-spacing:2px}.progress{height:6px;background:#252b44;border-radius:10px;overflow:hidden;margin:18px 0}.progress div{height:100%;background:linear-gradient(90deg,var(--purple),var(--pink));width:0;transition:.3s}.timer{font:600 clamp(42px,10vw,64px) 'DM Mono',monospace;margin:14px 0;color:var(--gold)}.vote-list{display:grid;gap:9px;margin:18px 0}.vote-btn{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:13px;border:1px solid var(--line);background:#101629;color:var(--text);border-radius:13px}.vote-btn.selected{border-color:var(--pink);background:#352039}.vote-btn .avatar{flex-shrink:0}.vote-btn .check{margin-left:auto;color:var(--cyan)}.result{padding:18px;border-radius:16px;background:#0c1120;border:1px solid var(--line);margin:12px 0}.result strong{color:var(--gold)}.footer{text-align:center;color:#656d89;font:10px 'DM Mono',monospace;letter-spacing:1px;margin-top:38px}.notice{padding:12px 14px;border-radius:12px;background:#2a2341;color:#cfc2ff;font-size:12px;line-height:1.5;margin:12px 0}.hidden{display:none!important}
+@media(max-width:520px){.app{width:min(100% - 22px,760px);padding-top:18px}.top{margin-bottom:26px}.card{padding:18px;border-radius:18px}.hero{padding:10px 0 20px}.hero h1{letter-spacing:-2px}.row{flex-direction:column}.tag{font-size:9px}.btn{padding:14px}.role-box{padding:26px 16px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div class="brand"><div class="brand-icon">◈</div><span>IMPOSTER</span></div><div class="tag">PARTY GAME · 3–12 PLAYERS</div></header>
+
+<section id="setup" class="screen active">
+ <div class="hero"><div class="eyebrow">A game of secrets & suspicion</div><h1>ONE OF YOU<br>IS THE <span>IMPOSTER.</span></h1><p>Everyone gets the same secret word… except one player. Ask questions, read the room, and find the liar.</p><button class="btn primary" onclick="document.getElementById('playerInput').focus()">Let's play <span>→</span></button></div>
+ <div class="card">
+  <h2 class="section-title">01 / Add your players</h2>
+  <div class="row"><input id="playerInput" class="input" maxlength="18" placeholder="Enter player name" onkeydown="if(event.key==='Enter')addPlayer()"><button class="btn secondary" onclick="addPlayer()">＋ Add</button></div>
+  <div class="players" id="playersList"></div>
+  <p class="hint" id="playerHint">Add at least 3 players. Keep one phone and pass it around.</p>
+ </div>
+ <div class="card">
+  <h2 class="section-title">02 / Choose your game</h2>
+  <div class="field"><label>WORD CATEGORY</label><div class="chips" id="categories"></div></div>
+  <div class="row"><div class="field"><label>NUMBER OF IMPOSTERS</label><select id="imposterCount"><option value="1">1 Imposter</option><option value="2">2 Imposters</option></select></div><div class="field"><label>DISCUSSION TIMER</label><select id="duration"><option value="120">2 minutes</option><option value="180" selected>3 minutes</option><option value="300">5 minutes</option><option value="0">No timer</option></select></div></div>
+  <button class="btn primary full" onclick="startGame()">Deal the secret words ✦</button>
+ </div>
+</section>
+
+<section id="reveal" class="screen">
+ <div class="eyebrow">02 / Secret briefing</div><h1 class="section-title" style="font-size:28px">Pass the phone. Keep it secret.</h1><p class="sub">Only <b id="revealName"></b> should look at the screen.</p>
+ <div class="role-box"><div class="big-icon" id="revealIcon">🔒</div><div class="role-label" id="revealLabel">YOUR SECRET ROLE</div><div class="role-word" id="revealWord">Ready?</div><p class="hint" id="revealHint">Tap below when you're ready to reveal your role.</p><button class="btn primary full" id="revealButton" onclick="toggleReveal()">Reveal my role</button></div>
+ <div class="progress"><div id="revealProgress"></div></div><p class="hint center" id="revealCount"></p>
+</section>
+
+<section id="discussion" class="screen">
+ <div class="eyebrow">03 / Discussion time</div><div class="center"><div class="big-icon">🗣️</div><h1 style="font-size:36px;margin:0">Talk it out.</h1><p class="sub">Ask clever questions. Don't make it too obvious.</p><div class="timer" id="timer">03:00</div><p class="hint" id="timerHint">The discussion starts now.</p><button class="btn secondary" id="timerButton" onclick="toggleTimer()">Pause timer</button></div>
+ <div class="card"><h3 class="section-title">How to play this round</h3><p class="hint">Take turns asking questions related to the secret word. Everyone should answer without saying the word itself. The imposters must blend in and figure out the word.</p><div class="notice">💡 Tip: Ask questions that reveal who knows the word without giving it away.</div></div>
+ <button class="btn primary full" onclick="startVoting()">Time to vote →</button>
+</section>
+
+<section id="voting" class="screen">
+ <div class="eyebrow">04 / Cast your vote</div><h1 style="font-size:34px;margin:0">Who is sus? 👀</h1><p class="sub">Discuss together, then select the player you think is an imposter.</p>
+ <div class="card"><h3 class="section-title">Choose a player</h3><div class="vote-list" id="voteList"></div><button class="btn primary full" id="voteButton" onclick="submitVote()" disabled>Reveal the truth</button></div>
+</section>
+
+<section id="results" class="screen">
+ <div class="center"><div class="eyebrow">05 / The truth is out</div><div class="big-icon">🎭</div><h1 style="font-size:42px;margin:0">Game over.</h1><p class="sub" id="resultSubtitle">Let's see who fooled everyone.</p></div>
+ <div class="card" id="resultCard"></div>
+ <button class="btn primary full" onclick="playAgain()">Play another round ↻</button>
+ <button class="btn secondary full" style="margin-top:10px" onclick="newGame()">Back to setup</button>
+</section>
+<div class="footer">TRUST NO ONE · SUSPECT EVERYONE · HAVE FUN</div>
+</div>
+<script>
+const WORDS={
+ General:['Pizza','Umbrella','Airplane','Guitar','Rainbow','Chocolate','Bicycle','Candle','Mirror','Backpack','Volcano','Pencil'],
+ Food:['Biryani','Dosa','Burger','Ice cream','Popcorn','Noodles','Mango','Sandwich','Pancake','Sushi','French fries','Cupcake'],
+ Places:['Beach','Airport','Hospital','Library','Cinema','Museum','School','Mountain','Restaurant','Stadium','Zoo','Train station'],
+ Animals:['Elephant','Penguin','Dolphin','Giraffe','Crocodile','Butterfly','Kangaroo','Peacock','Octopus','Tiger','Panda','Eagle'],
+ Movies:['Avatar','Titanic','Interstellar','Joker','Frozen','Inception','The Lion King','Spider-Man','Coco','Gladiator','Toy Story','Jaws'],
+ Objects:['Headphones','Laptop','Watch','Camera','Sunglasses','Keyboard','Refrigerator','Wallet','Toothbrush','Fan','Suitcase','Remote']
+};
+let players=[],category='General',roles=[],word='',revealIndex=0,revealed=false,selectedVote=-1,timerValue=180,timerInterval=null,timerRunning=false;
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
+function renderCategories(){ $('categories').innerHTML=Object.keys(WORDS).map(c=>'<button class="chip '+(c===category?'selected':'')+'" onclick="setCategory(\''+c+'\')">'+c+'</button>').join('')}
+function setCategory(c){category=c;renderCategories()}
+function addPlayer(){const input=$('playerInput'),name=input.value.trim();if(!name)return;if(players.length>=12){alert('Maximum 12 players!');return}if(players.some(p=>p.toLowerCase()===name.toLowerCase())){alert('That name is already added.');return}players.push(name);input.value='';renderPlayers();input.focus()}
+function removePlayer(i){players.splice(i,1);renderPlayers()}
+function renderPlayers(){$('playersList').innerHTML=players.map((p,i)=>'<div class="player"><div class="avatar">'+escapeHtml(p[0].toUpperCase())+'</div><span>'+escapeHtml(p)+'</span><button class="remove" aria-label="Remove '+escapeHtml(p)+'" onclick="removePlayer('+i+')">×</button></div>').join('');$('playerHint').textContent=players.length+' / 12 players · '+(players.length<3?'Add '+(3-players.length)+' more to start.':'Ready to play!')}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function startGame(){if(players.length<3){alert('Add at least 3 players to start.');return}const count=Number($('imposterCount').value);if(count>=players.length){alert('There must be at least one non-imposter.');return}word=WORDS[category][Math.floor(Math.random()*WORDS[category].length)];roles=players.map((p,i)=>({name:p,imposter:false}));let indexes=[...players.keys()];for(let i=0;i<count;i++){const pick=Math.floor(Math.random()*indexes.length);roles[indexes.splice(pick,1)[0]].imposter=true}revealIndex=0;revealed=false;show('reveal');renderReveal()}
+function renderReveal(){$('revealName').textContent=roles[revealIndex].name;$('revealIcon').textContent='🔒';$('revealLabel').textContent='YOUR SECRET ROLE';$('revealWord').textContent='Ready?';$('revealHint').textContent='Tap below when you are ready. Make sure nobody else is looking.';$('revealButton').textContent='Reveal my role';$('revealProgress').style.width=(revealIndex/roles.length*100)+'%';$('revealCount').textContent='PLAYER '+(revealIndex+1)+' OF '+roles.length;revealed=false}
+function toggleReveal(){if(!revealed){const r=roles[revealIndex];$('revealIcon').textContent=r.imposter?'🕵️':'🎯';$('revealLabel').textContent=r.imposter?'YOU ARE THE IMPOSTER':'YOUR SECRET WORD';$('revealWord').textContent=r.imposter?'IMPOSTER':word;$('revealHint').textContent=r.imposter?'Blend in. Listen carefully and try to figure out the secret word.':'Remember the word. Describe it without saying it out loud.';$('revealButton').textContent='Hide & pass the phone';revealed=true}else{revealIndex++;if(revealIndex>=roles.length){beginDiscussion()}else{renderReveal()}}}
+function beginDiscussion(){timerValue=Number($('duration').value);updateTimer();show('discussion');if(timerValue>0)startTimer();else{$('timer').textContent='∞';$('timerHint').textContent='No time limit. Discuss at your own pace.';$('timerButton').classList.add('hidden')}}
+function updateTimer(){const m=Math.floor(timerValue/60),s=timerValue%60;$('timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+function startTimer(){if(timerRunning||timerValue<=0)return;timerRunning=true;$('timerButton').textContent='Pause timer';$('timerButton').classList.remove('hidden');timerInterval=setInterval(()=>{timerValue--;updateTimer();if(timerValue<=0){clearInterval(timerInterval);timerRunning=false;$('timerHint').textContent='Time is up! Move to the vote.';$('timerButton').classList.add('hidden')}},1000)}
+function toggleTimer(){if(timerRunning){clearInterval(timerInterval);timerRunning=false;$('timerButton').textContent='Resume timer'}else startTimer()}
+function startVoting(){clearInterval(timerInterval);timerRunning=false;selectedVote=-1;$('voteList').innerHTML=players.map((p,i)=>'<button class="vote-btn" onclick="selectVote('+i+')" id="vote-'+i+'"><span class="avatar">'+escapeHtml(p[0].toUpperCase())+'</span><span>'+escapeHtml(p)+'</span><span class="check"></span></button>').join('');$('voteButton').disabled=true;show('voting')}
+function selectVote(i){selectedVote=i;document.querySelectorAll('.vote-btn').forEach((b,j)=>{b.classList.toggle('selected',j===i);b.querySelector('.check').textContent=j===i?'✓':''});$('voteButton').disabled=false}
+function submitVote(){if(selectedVote<0)return;const voted=roles[selectedVote],imposters=roles.filter(r=>r.imposter),caught=voted.imposter;const survivors=roles.filter(r=>!r.imposter);$('resultSubtitle').textContent=caught?'The group caught an imposter!':'The imposter fooled the group.';$('resultCard').innerHTML='<div class="result"><div class="hint">YOUR VOTE</div><h2>'+escapeHtml(voted.name)+'</h2><p>'+(caught?'✅ Correct! They were an imposter.':'❌ Not an imposter. The group was fooled.')+'</p></div><div class="result"><div class="hint">SECRET WORD</div><h2 style="color:var(--cyan)">'+escapeHtml(word)+'</h2><p class="hint">Category: '+category+'</p></div><div class="result"><div class="hint">THE IMPOSTER'+(imposters.length>1?'S':'')+'</div><h2>'+imposters.map(r=>escapeHtml(r.name)).join(', ')+'</h2><p class="hint">'+(caught?'The imposter was identified!':'They stayed undercover this round.')+'</p></div><div class="notice">🎉 '+(caught?'Great detective work!':'Nice try!')+' Pass the phone and play again.</div>';show('results')}
+function playAgain(){startGame()}
+function newGame(){clearInterval(timerInterval);show('setup')}
+renderCategories();renderPlayers();
+</script>
+</body>
+</html>
