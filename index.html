@@ -279,7 +279,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;ba
 <section id="truthGame" class="screen">
 <div class="hero"><div class="eyebrow">BOTTLE SPIN · TRUTH · DARE</div><h1>GAME<br><span class="gradient">NIGHT!</span></h1><p class="sub">Bottle spin panni player select pannunga. Avanga tasks mudinja apram next spin.</p></div>
 <div class="card center" id="partyPlayCard"><div class="label">CURRENT PLAYER</div><h2 id="partyTurn">Settings save pannunga</h2><div class="bottle-stage"><div id="bottleSpinner" class="bottle">🍾</div></div><h2 id="bottleResult">Ready ah?</h2><p class="sub" id="bottleSub">Settings save pannina game start aagum.</p><button class="btn primary" id="spinButton" onclick="spinBottle()" disabled>SPIN THE BOTTLE</button>
-<div id="partyTaskArea" class="hidden"><div class="hint" id="partyProgress">Truth: 0/0 · Dare: 0/0</div><div class="votegrid"><button class="vote" id="truthChoice" onclick="selectPartyType('truth')" disabled><b>TRUTH</b><small id="truthLeft">0 left</small></button><button class="vote" id="dareChoice" onclick="selectPartyType('dare')" disabled><b>DARE</b><small id="dareLeft">0 left</small></button></div><button class="btn primary" id="generatePartyPrompt" onclick="generatePartyPrompt()" disabled>GENERATE QUESTION / TASK</button><div class="resultbox"><h2 id="promptTitle">Your challenge</h2><p class="prompt" id="promptText">Bottle spin pannunga!</p></div><button class="btn secondary" id="completeTaskBtn" onclick="completePartyTask()" disabled>DONE · NEXT CHALLENGE</button></div></div>
+<div id="partyTaskArea" class="hidden"><div class="hint" id="partyRound">ROUND 1 / 3 · Oru round-ku oru challenge!</div><div class="hint" id="partyProgress">Truth: 0/0 · Dare: 0/0</div><div class="votegrid"><button class="vote" id="truthChoice" onclick="selectPartyType('truth')" disabled><b>TRUTH</b><small id="truthLeft">0 left</small></button><button class="vote" id="dareChoice" onclick="selectPartyType('dare')" disabled><b>DARE</b><small id="dareLeft">0 left</small></button></div><button class="btn primary" id="generatePartyPrompt" onclick="generatePartyPrompt()" disabled>GENERATE QUESTION / TASK</button><div class="resultbox"><h2 id="promptTitle">Your challenge</h2><p class="prompt" id="promptText">Bottle spin pannunga!</p></div><button class="btn secondary" id="completeTaskBtn" onclick="completePartyTask()" disabled>DONE · NEXT CHALLENGE</button></div></div>
 
 </section>
 <section id="coming" class="screen"><div class="hero"><div class="eyebrow">NEW GAME IN PROGRESS</div><div class="game-icon large" id="comingIcon">🎮</div><h1 id="comingTitle">GAME TITLE</h1><p class="sub" id="comingDesc"></p></div><div class="card coming-card"><div class="coming-orbit">✦</div><div class="eyebrow">COMING SOON</div><h2>Developing this game</h2><p class="sub">This game is being designed as a unique experience. Expected development time: <b>1–2 days</b>.</p><span class="pill">NOT PLAYABLE YET</span></div></section>
@@ -357,53 +357,63 @@ function syncParty(){el('partyCount').textContent=partyPlayers;el('partyTurn').t
 function partyChange(n){partyPlayers=Math.max(2,Math.min(20,partyPlayers+n));syncParty()}
 function changePartyQuota(type,n){if(type==='truth')truthQuota=Math.max(0,Math.min(10,truthQuota+n));else dareQuota=Math.max(0,Math.min(10,dareQuota+n));syncParty()}
 function savePartySettings(){if(truthQuota+dareQuota<1){alert('At least one Truth or Dare set pannunga.');return}partySettingsSaved=true;truthDone=0;dareDone=0;activePartyPlayer=0;lastBottleWinner=0;el('partyTaskArea').classList.add('hidden');el('bottleResult').textContent='Game ready!';el('bottleSub').textContent='SPIN button press panni first player select pannunga.';el('spinButton').disabled=false;el('savePartySettings').textContent='SETTINGS SAVED ✓';syncParty();show('truthGame')}
-function updatePartyProgress(){el('partyProgress').textContent='Truth: '+truthDone+'/'+truthQuota+'  ·  Dare: '+dareDone+'/'+dareQuota;el('truthLeft').textContent=Math.max(0,truthQuota-truthDone)+' left';el('dareLeft').textContent=Math.max(0,dareQuota-dareDone)+' left';el('truthChoice').disabled=truthDone>=truthQuota;el('dareChoice').disabled=dareDone>=dareQuota;el('generatePartyPrompt').disabled=!selectedPartyType}
+function updatePartyProgress(){const total=truthQuota+dareQuota,done=truthDone+dareDone;el('partyRound').textContent=done>=total?'ALL '+total+' ROUNDS COMPLETE 🎉':'ROUND '+(done+1)+' / '+total+' · Oru round-ku oru challenge!';el('partyProgress').textContent='Truth: '+truthDone+'/'+truthQuota+' · Dare: '+dareDone+'/'+dareQuota;el('truthLeft').textContent=Math.max(0,truthQuota-truthDone)+' left';el('dareLeft').textContent=Math.max(0,dareQuota-dareDone)+' left';el('truthChoice').disabled=truthDone>=truthQuota||!!currentPartyType;el('dareChoice').disabled=dareDone>=dareQuota||!!currentPartyType;el('generatePartyPrompt').disabled=!selectedPartyType}
 function spinBottle(){if(!partySettingsSaved||bottleSpinning)return;if(activePartyPlayer>0&&(truthDone<truthQuota||dareDone<dareQuota)){alert('Indha player-oda remaining challenges first complete pannunga.');return}bottleSpinning=true;el('spinButton').disabled=true;let winner=1+Math.floor(Math.random()*partyPlayers);if(partyPlayers>1&&winner===lastBottleWinner)winner=winner%partyPlayers+1;lastBottleWinner=winner;activePartyPlayer=winner;truthDone=0;dareDone=0;currentPartyType='';selectedPartyType='';el('partyTaskArea').classList.remove('hidden');el('promptTitle').textContent='Player '+winner+' · unga turn!';el('promptText').textContent='Truth illa Dare choose pannunga.';el('completeTaskBtn').disabled=true;updatePartyProgress();const bottle=el('bottleSpinner');bottle.classList.remove('spinning');void bottle.offsetWidth;bottle.style.setProperty('--spin-end',(1440+Math.random()*360+winner*17)+'deg');bottle.classList.add('spinning');el('bottleResult').textContent='Bottle spin aagudhu…';el('bottleSub').textContent='Yaar turn varapogudhu?';setTimeout(()=>{el('bottleResult').textContent='PLAYER '+winner+'!';el('bottleSub').textContent='Unga turn! Truth / Dare choose pannunga.';bottleSpinning=false;syncParty();el('spinButton').disabled=true},2850)}
 function selectPartyType(type){if(!partySettingsSaved||activePartyPlayer<1)return;const done=type==='truth'?truthDone:dareDone,quota=type==='truth'?truthQuota:dareQuota;if(done>=quota)return;selectedPartyType=type;el('promptTitle').textContent=type==='truth'?'TRUTH SELECTED':'DARE SELECTED';el('promptText').textContent=type==='truth'?'Generate Question button click pannunga.':'Generate Task button click pannunga.';el('generatePartyPrompt').textContent=type==='truth'?'GENERATE QUESTION':'GENERATE TASK';el('generatePartyPrompt').disabled=false;el('completeTaskBtn').disabled=true}
 const PARTY_PROMPTS={
  truth:[
-  "What is the most embarrassing thing that has happened to you?",
-  "Who was your first crush?",
-  "What is one secret talent you have?",
-  "What is the biggest lie you have ever told?",
-  "What is something you are afraid to admit?",
-  "What is the funniest thing you have done by mistake?",
-  "Have you ever blamed someone else for your mistake?",
-  "What is one thing you would change about your past?",
-  "Who in this group knows you the best?",
-  "What is the weirdest dream you remember?",
-  "What is the silliest reason you have cried?",
-  "Have you ever pretended to be busy to avoid someone?",
-  "What is your most-used app?",
-  "What is one habit you want to stop?",
-  "What is the most childish thing you still do?",
-  "Have you ever had a funny nickname?",
-  "What is the worst gift you have received?",
-  "What is one thing you are secretly proud of?",
-  "If you could swap lives with someone for a day, who would it be?",
-  "What is the funniest message you have sent to the wrong person?"
+  "Un life-la nee pannina romba embarrassing-aana vishayam enna?",
+  "Un first crush yaaru? Innum avanga nyabagam irukka?",
+  "Unakku mattum therinja secret talent enna?",
+  "Nee solli maattiya biggest poi enna?",
+  "Indha group-la yaar kitta un secret-a easy-ah solluva?",
+  "Nee pannina funniest mistake enna?",
+  "Thappu pannitu vera yaar mela blame pannirukkiya?",
+  "Un past-la oru vishayatha change panna chance kedacha enna change pannuva?",
+  "Indha group-la yaar unnai romba nalla purinjukittanga?",
+  "Unakku vandha weirdest dream enna?",
+  "Chinna vishayathukkaaga nee azhudhathu unda? Enna reason?",
+  "Busy-nu solli yaarayavadhu avoid pannirukkiya?",
+  "Un phone-la nee adhigama use panra app edhu?",
+  "Stop pannanum-nu ninaikkira un habit enna?",
+  "Innum nee pannitu irukkira childish habit enna?",
+  "Unakku yaaravadhu vecha funny nickname enna?",
+  "Nee receive pannina worst gift enna?",
+  "Nee secret-ah proud-ah feel panra vishayam enna?",
+  "Oru naal vera oruthar life-la irukka chance kedacha yaar life choose pannuva?",
+  "Wrong person-ku message send pannina funniest incident enna?",
+  "Indha group-la yaar kooda road trip pona semma fun-ah irukkum?",
+  "Un gallery-la irukkira most embarrassing photo edhu?",
+  "Exam-ku padikkama pona nee use panra best excuse enna?",
+  "Unakku vandha most awkward phone call edhu?",
+  "Unna pathi friends-ku theriyadha oru funny secret sollu?"
  ],
  dare:[
-  "Sing the chorus of your favourite song.",
-  "Do your best movie-hero entry.",
-  "Talk in a robot voice for the next two rounds.",
-  "Dance for 20 seconds without music.",
-  "Imitate an animal and let others guess it.",
-  "Say the alphabet backwards as far as you can.",
-  "Make everyone in the group laugh in 30 seconds.",
-  "Speak in a cartoon voice for one minute.",
-  "Do five silly poses for the group.",
-  "Try to say a tongue twister three times quickly.",
-  "Act like a news reporter for 30 seconds.",
-  "Hum a song until someone guesses it.",
-  "Give a dramatic speech about a water bottle.",
-  "Walk like a model across the room.",
-  "Say three nice things about the player on your left.",
-  "Pretend the floor is hot for 15 seconds.",
-  "Make a funny face and hold it for 10 seconds.",
-  "Describe your day like a film trailer.",
-  "Try to make the group laugh without speaking.",
-  "Do your best slow-motion action scene."
+  "Un favourite song chorus-a full voice-la paadu!",
+  "Mass hero maadhiri oru entry kudu!",
+  "Next 2 minutes robot voice-la mattum pesu.",
+  "Music illama 20 seconds dance aadu!",
+  "Oru animal maadhiri act pannu; mathavanga guess pannanum.",
+  "Alphabet-a reverse order-la solla try pannu.",
+  "30 seconds-kulla ellarayum sirikka vai!",
+  "Cartoon character voice-la oru minute pesu.",
+  "5 different funny poses kudu!",
+  "Indha tongue twister-a 3 times fast-ah sollu: 'Pacha paal pachai paanai-la'.",
+  "30 seconds news reader maadhiri innikku nadandhadha report pannu.",
+  "Oru song-a hum pannu; mathavanga kandupidikkanum.",
+  "Water bottle pathi dramatic speech kudu!",
+  "Room full-ah model walk panni kaattu.",
+  "Un left side player pathi 3 nalla vishayam sollu.",
+  "Floor romba hot-ah irukra maadhiri 15 seconds nadichu kaattu.",
+  "Funny face panni 10 seconds apdiye iru.",
+  "Un day-a movie trailer voice-la describe pannu.",
+  "Pesama facial expression mattum use panni ellarayum sirikka vai.",
+  "Slow-motion action scene act pannu!",
+  "Un favourite dialogue-a full acting-oda sollu.",
+  "Oru minute-ku un friend maadhiri imitate pannu; hurtful-ah irukka koodadhu.",
+  "Un phone ringtone-a vaayala recreate pannu.",
+  "Random object onnu eduthu adha world-famous product maadhiri advertise pannu.",
+  "Next 3 sentences-ku ovvoru sentence end-la 'boss' nu sollu!"
  ]
 };
 const partyPromptHistory={truth:[],dare:[]};
