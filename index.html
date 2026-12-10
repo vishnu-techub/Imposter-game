@@ -360,6 +360,62 @@ function savePartySettings(){if(truthQuota+dareQuota<1){alert('At least one Trut
 function updatePartyProgress(){el('partyProgress').textContent='Truth: '+truthDone+'/'+truthQuota+'  ·  Dare: '+dareDone+'/'+dareQuota;el('truthLeft').textContent=Math.max(0,truthQuota-truthDone)+' left';el('dareLeft').textContent=Math.max(0,dareQuota-dareDone)+' left';el('truthChoice').disabled=truthDone>=truthQuota;el('dareChoice').disabled=dareDone>=dareQuota;el('generatePartyPrompt').disabled=!selectedPartyType}
 function spinBottle(){if(!partySettingsSaved||bottleSpinning)return;if(activePartyPlayer>0&&(truthDone<truthQuota||dareDone<dareQuota)){alert('Indha player-oda remaining challenges first complete pannunga.');return}bottleSpinning=true;el('spinButton').disabled=true;let winner=1+Math.floor(Math.random()*partyPlayers);if(partyPlayers>1&&winner===lastBottleWinner)winner=winner%partyPlayers+1;lastBottleWinner=winner;activePartyPlayer=winner;truthDone=0;dareDone=0;currentPartyType='';selectedPartyType='';el('partyTaskArea').classList.remove('hidden');el('promptTitle').textContent='Player '+winner+' · unga turn!';el('promptText').textContent='Truth illa Dare choose pannunga.';el('completeTaskBtn').disabled=true;updatePartyProgress();const bottle=el('bottleSpinner');bottle.classList.remove('spinning');void bottle.offsetWidth;bottle.style.setProperty('--spin-end',(1440+Math.random()*360+winner*17)+'deg');bottle.classList.add('spinning');el('bottleResult').textContent='Bottle spin aagudhu…';el('bottleSub').textContent='Yaar turn varapogudhu?';setTimeout(()=>{el('bottleResult').textContent='PLAYER '+winner+'!';el('bottleSub').textContent='Unga turn! Truth / Dare choose pannunga.';bottleSpinning=false;syncParty();el('spinButton').disabled=true},2850)}
 function selectPartyType(type){if(!partySettingsSaved||activePartyPlayer<1)return;const done=type==='truth'?truthDone:dareDone,quota=type==='truth'?truthQuota:dareQuota;if(done>=quota)return;selectedPartyType=type;el('promptTitle').textContent=type==='truth'?'TRUTH SELECTED':'DARE SELECTED';el('promptText').textContent=type==='truth'?'Generate Question button click pannunga.':'Generate Task button click pannunga.';el('generatePartyPrompt').textContent=type==='truth'?'GENERATE QUESTION':'GENERATE TASK';el('generatePartyPrompt').disabled=false;el('completeTaskBtn').disabled=true}
+const PARTY_PROMPTS={
+ truth:[
+  "What is the most embarrassing thing that has happened to you?",
+  "Who was your first crush?",
+  "What is one secret talent you have?",
+  "What is the biggest lie you have ever told?",
+  "What is something you are afraid to admit?",
+  "What is the funniest thing you have done by mistake?",
+  "Have you ever blamed someone else for your mistake?",
+  "What is one thing you would change about your past?",
+  "Who in this group knows you the best?",
+  "What is the weirdest dream you remember?",
+  "What is the silliest reason you have cried?",
+  "Have you ever pretended to be busy to avoid someone?",
+  "What is your most-used app?",
+  "What is one habit you want to stop?",
+  "What is the most childish thing you still do?",
+  "Have you ever had a funny nickname?",
+  "What is the worst gift you have received?",
+  "What is one thing you are secretly proud of?",
+  "If you could swap lives with someone for a day, who would it be?",
+  "What is the funniest message you have sent to the wrong person?"
+ ],
+ dare:[
+  "Sing the chorus of your favourite song.",
+  "Do your best movie-hero entry.",
+  "Talk in a robot voice for the next two rounds.",
+  "Dance for 20 seconds without music.",
+  "Imitate an animal and let others guess it.",
+  "Say the alphabet backwards as far as you can.",
+  "Make everyone in the group laugh in 30 seconds.",
+  "Speak in a cartoon voice for one minute.",
+  "Do five silly poses for the group.",
+  "Try to say a tongue twister three times quickly.",
+  "Act like a news reporter for 30 seconds.",
+  "Hum a song until someone guesses it.",
+  "Give a dramatic speech about a water bottle.",
+  "Walk like a model across the room.",
+  "Say three nice things about the player on your left.",
+  "Pretend the floor is hot for 15 seconds.",
+  "Make a funny face and hold it for 10 seconds.",
+  "Describe your day like a film trailer.",
+  "Try to make the group laugh without speaking.",
+  "Do your best slow-motion action scene."
+ ]
+};
+const partyPromptHistory={truth:[],dare:[]};
+function freshPartyPrompt(type){
+ const pool=PARTY_PROMPTS[type];
+ if(!pool)throw new Error('Unknown prompt type: '+type);
+ let available=pool.filter(prompt=>!partyPromptHistory[type].includes(prompt));
+ if(!available.length){partyPromptHistory[type]=[];available=pool.slice()}
+ const text=available[Math.floor(Math.random()*available.length)];
+ partyPromptHistory[type].push(text);
+ return {text};
+}
 function generatePartyPrompt(){if(!selectedPartyType)return;const p=freshPartyPrompt(selectedPartyType);currentPartyType=selectedPartyType;selectedPartyType='';el('promptTitle').textContent=currentPartyType==='truth'?'💬 TRUTH QUESTION':'🎉 DARE TASK';el('promptText').textContent=p.text;el('generatePartyPrompt').disabled=true;el('completeTaskBtn').disabled=false;el('completeTaskBtn').textContent='DONE · '+(currentPartyType==='truth'?'TRUTH':'DARE')+' COMPLETE';updatePartyProgress()}
 function completePartyTask(){if(!currentPartyType)return;if(currentPartyType==='truth')truthDone++;else dareDone++;currentPartyType='';el('completeTaskBtn').disabled=true;el('completeTaskBtn').textContent='DONE · NEXT CHALLENGE';el('promptTitle').textContent='Good job, Player '+activePartyPlayer+'!';el('promptText').textContent='Next Truth / Dare choose pannunga.';updatePartyProgress();if(truthDone>=truthQuota&&dareDone>=dareQuota){el('bottleResult').textContent='PLAYER '+activePartyPlayer+' COMPLETED!';el('bottleSub').textContent='Next player select panna spin pannunga.';el('spinButton').disabled=false}else{el('spinButton').disabled=true}}
 let playerCount=4,selectedCats=new Set(['General']),roles=[],secret=null,turn=0,shown=false,vote=-1,timer=180,interval=null,running=false;
