@@ -381,6 +381,21 @@ const BANK={
 };
 
 
+// Shared DOM and screen navigation helpers.
+const el=id=>document.getElementById(id);
+function show(id){
+ const target=el(id);
+ if(!target)return;
+ document.querySelectorAll('.screen').forEach(screen=>screen.classList.toggle('active',screen.id===id));
+ const homeButton=el('globalHome');
+ if(homeButton)homeButton.style.display=id==='home'?'none':'grid';
+ window.scrollTo({top:0,behavior:'instant'});
+}
+// Core Imposter game state.
+let playerCount=4;
+const selectedCats=new Set(['General']);
+let secret=null,roles=[],turn=0,shown=false,timer=0,interval=null,running=false,vote=-1;
+
 let partyPlayers=4,partyIndex=0,lastBottleWinner=0,bottleSpinning=false,partyProgressByPlayer={};
 let truthQuota=2,dareQuota=1,truthDone=0,dareDone=0,activePartyPlayer=0,currentPartyType='',partySettingsSaved=false,selectedPartyType='';
 function syncParty(){el('partyCount').textContent=partyPlayers;el('partyTurn').textContent=partySettingsSaved?'PLAYER '+(activePartyPlayer||1)+"'S TURN":'Settings save pannunga';el('truthQuota').textContent=truthQuota;el('dareQuota').textContent=dareQuota}
