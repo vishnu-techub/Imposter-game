@@ -188,6 +188,37 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;ba
 }
 #revealCard #revealBtn span,#roleResultCard #passBtn span{color:#8ce9df!important;opacity:1!important}
 
+
+/* Unified glass card: phone tilt + dust disintegration/reassembly */
+#revealCard{
+ --tilt-x:0deg;--tilt-y:0deg;
+ position:relative;transform:perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+ transform-style:preserve-3d;transition:transform .18s ease-out;
+ background:linear-gradient(145deg,rgba(19,27,49,.94),rgba(10,17,34,.92)) padding-box,linear-gradient(120deg,#a58aff,#65e6d2,#ff709b,#ffd47c,#a58aff) border-box!important;
+ background-size:100% 100%,300% 300%!important;border:1.5px solid transparent!important;
+ -webkit-backdrop-filter:blur(24px) saturate(145%);backdrop-filter:blur(24px) saturate(145%);
+ box-shadow:0 24px 70px #0008,inset 0 1px #ffffff22,0 0 28px #65e6d222!important;
+}
+#revealCard:before{opacity:.22!important}
+#privateFace,#secretFace{position:relative;z-index:2;transition:opacity .35s ease,filter .35s ease,transform .35s ease}
+#secretFace .rolelabel{color:#78eadc!important;opacity:1!important;font-weight:700;text-shadow:0 0 14px #65e6d244}
+#secretFace .roleword{color:#fff!important;opacity:1!important;text-shadow:0 3px 22px #a58aff66}
+#secretFace .sub{color:#c4cde0!important;opacity:1!important}
+#secretFace .big{filter:drop-shadow(0 0 14px #a58aff77)}
+#revealCard.is-dusting{animation:glassBreak 1.25s cubic-bezier(.25,.7,.2,1) forwards;pointer-events:none}
+@keyframes glassBreak{0%{opacity:1;transform:perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) scale(1);filter:brightness(1)}25%{filter:brightness(1.55) saturate(1.4)}65%{opacity:.3;transform:perspective(900px) rotateX(0) rotateY(0) scale(.97);filter:blur(2px) brightness(1.5)}100%{opacity:0;transform:perspective(900px) scale(.94);filter:blur(5px)}}
+#revealCard.is-reforming{animation:glassReform .95s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes glassReform{0%{opacity:0;transform:perspective(900px) scale(.94);filter:blur(5px) brightness(1.5)}65%{opacity:1;transform:perspective(900px) scale(1.012);filter:blur(0) brightness(1.12)}100%{opacity:1;transform:perspective(900px) scale(1);filter:none}}
+.dust-particle{position:fixed;z-index:99999;width:4px;height:4px;border-radius:50%;pointer-events:none;background:var(--dust-color);box-shadow:0 0 9px 2px var(--dust-color);will-change:transform,opacity;animation:dustScatterGather 2.2s cubic-bezier(.2,.65,.25,1) forwards}
+@keyframes dustScatterGather{
+ 0%{opacity:0;transform:translate3d(0,0,0) scale(.2)}
+ 12%{opacity:1;transform:translate3d(0,0,0) scale(1)}
+ 53%{opacity:.95;transform:translate3d(var(--dx),var(--dy),0) scale(1.05)}
+ 100%{opacity:0;transform:translate3d(var(--cx),var(--cy),0) scale(.12)}
+}
+@media(hover:none){#revealCard{transition:transform .12s linear}}
+@media(prefers-reduced-motion:reduce){#revealCard{transform:none!important;transition:none}.dust-particle{animation-duration:.01ms!important}}
+
 </style>
 </head>
 <body><main class="app">
@@ -208,8 +239,10 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;ba
 
 <section id="reveal" class="screen">
  <div class="eyebrow">Secret briefing / 01</div><div class="center"><h1 style="font-size:30px;margin:0">Pass the phone</h1><p class="sub">Only the player shown below should look.</p></div>
- <div class="rolebox reveal-card animated-glass" id="revealCard"><div class="big">🔒</div><div class="rolelabel" id="frontLabel">PLAYER 1 · PRIVATE ROLE</div><div class="roleword">••••••</div><p class="sub">Pass the phone to the correct player. Keep the screen private.</p><button class="reveal-banner" id="revealBtn" onclick="toggleReveal()">TAP TO REVEAL<span>ONLY THE CURRENT PLAYER SHOULD LOOK</span></button></div>
- <div class="rolebox result-card animated-glass hidden" id="roleResultCard"><div class="big" id="roleIcon">🎯</div><div class="rolelabel" id="roleLabel">YOUR SECRET WORD</div><div class="roleword" id="roleWord">SECRET</div><p class="sub" id="roleHint">Keep this word secret.</p><button class="reveal-banner" id="passBtn" onclick="toggleReveal()">HIDE &amp; PASS PHONE<span>HIDE THIS ROLE BEFORE PASSING</span></button></div>
+ <div class="rolebox reveal-card animated-glass" id="revealCard">
+  <div id="privateFace"><div class="big">🔒</div><div class="rolelabel" id="frontLabel">PLAYER 1 · PRIVATE ROLE</div><div class="roleword">••••••</div><p class="sub">Pass the phone to the correct player. Keep the screen private.</p><button class="reveal-banner" id="revealBtn" onclick="toggleReveal()">TAP TO REVEAL<span>ONLY THE CURRENT PLAYER SHOULD LOOK</span></button></div>
+  <div id="secretFace" class="hidden"><div class="big" id="roleIcon">🎯</div><div class="rolelabel" id="roleLabel">YOUR SECRET WORD</div><div class="roleword" id="roleWord">SECRET</div><p class="sub" id="roleHint">Keep this word secret.</p><button class="reveal-banner" id="passBtn" onclick="toggleReveal()">HIDE &amp; PASS PHONE<span>HIDE THIS ROLE BEFORE PASSING</span></button></div>
+ </div>
  <div class="progress"><div id="revealProgress"></div></div><p class="muted center" id="revealCount" style="font:11px 'DM Mono'"></p>
 </section>
 
@@ -230,7 +263,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;ba
  <div class="center"><div class="eyebrow">The reveal / 04</div><div class="big">🎭</div><h1 style="font-size:42px;margin:0">The truth is out.</h1><p class="sub" id="resultSub"></p></div>
  <div class="card" id="resultCard"></div><button class="btn primary" onclick="playAgain()">PLAY ANOTHER ROUND ↻</button><button class="btn secondary" style="margin-top:10px" onclick="backToSetup()">CHANGE SETTINGS</button>
 </section>
-<div class="footer">TRUST NO ONE · SUSPECT EVERYONE · HAVE FUN</div>
+<div class="footer">TRUST NO ONE · SUSPECT EVERYONE · HAVE FUN<br><span style="display:inline-block;margin-top:10px;color:#8d96b3;letter-spacing:2px">DEVELOPED BY VISHNU</span></div>
 </main>
 <script>
 const BANK={
@@ -262,9 +295,11 @@ function changePlayers(n){playerCount=Math.max(3,Math.min(12,playerCount+n));ren
 function renderCats(){el('categories').innerHTML=Object.keys(BANK).map(c=>'<button class="chip '+(selectedCats.has(c)?'on':'')+'" onclick="toggleCat(\''+c+'\')">'+(selectedCats.has(c)?'<span class="tick">✓</span>':'')+c+'</button>').join('');el('categoryStatus').textContent=selectedCats.size+' categor'+(selectedCats.size===1?'y':'ies')+' selected'}
 function toggleCat(c){if(selectedCats.has(c)){if(selectedCats.size===1)return;selectedCats.delete(c)}else selectedCats.add(c);renderCats()}
 function startGame(){const n=Number(el('imposterCount').value);if(n>=playerCount){alert('Keep at least one regular player.');return}const pool=[...selectedCats].flatMap(c=>BANK[c].map(x=>({word:x[0],hint:x[1],category:c})));secret=pool[Math.floor(Math.random()*pool.length)];roles=Array.from({length:playerCount},(_,i)=>({player:i+1,imposter:false}));let ids=roles.map((_,i)=>i);for(let i=0;i<n;i++){const k=Math.floor(Math.random()*ids.length);roles[ids.splice(k,1)[0]].imposter=true}turn=0;shown=false;renderReveal();show('reveal')}
-function renderReveal(){const front=el('revealCard'),result=el('roleResultCard');front.classList.remove('hidden','dusting-out');result.classList.add('hidden');result.classList.remove('appear-in');front.dataset.theme=String(turn%6);result.dataset.theme=String(turn%6);el('frontLabel').textContent='PLAYER '+(turn+1)+' · PRIVATE ROLE';el('revealBtn').innerHTML='TAP TO REVEAL<span>ONLY THE CURRENT PLAYER SHOULD LOOK</span>';el('revealProgress').style.width=(turn/playerCount*100)+'%';el('revealCount').textContent='PLAYER '+(turn+1)+' OF '+playerCount;shown=false}
-function makeDust(card){const rect=card.getBoundingClientRect();const count=220;const colors=['#c7b5ff','#ff91bd','#75eadb','#ffe0a0','#ffffff'];for(let i=0;i<count;i++){const p=document.createElement('i');p.className='dust-particle';p.style.left=(rect.left+Math.random()*rect.width)+'px';p.style.top=(rect.top+Math.random()*rect.height)+'px';p.style.setProperty('--dx',((Math.random()-.5)*Math.max(190,rect.width*.9))+'px');p.style.setProperty('--dy',((Math.random()-.55)*Math.max(210,rect.height*1.1))+'px');p.style.setProperty('--dur',(1700+Math.random()*900)+'ms');p.style.setProperty('--dust-color',colors[i%colors.length]);document.body.appendChild(p);p.addEventListener('animationend',()=>p.remove(),{once:true})}}
-function toggleReveal(){if(!shown){const front=el('revealCard');if(front.classList.contains('dusting-out'))return;const r=roles[turn];makeDust(front);front.classList.add('dusting-out');setTimeout(()=>{front.classList.add('hidden');el('roleIcon').textContent=r.imposter?'🕵️':'🎯';el('roleLabel').textContent=r.imposter?'YOU ARE THE IMPOSTER':'YOUR SECRET WORD';el('roleWord').textContent=r.imposter?'IMPOSTER':secret.word;el('roleHint').textContent=r.imposter?secret.hint:'Keep this word secret. Give natural clues, but never say the word.';const result=el('roleResultCard');result.classList.remove('hidden');result.classList.remove('appear-in');void result.offsetWidth;result.classList.add('appear-in');shown=true},1650)}else{turn++;if(turn>=playerCount)beginDiscussion();else renderReveal()}}
+function renderReveal(){const card=el('revealCard');card.classList.remove('hidden','is-dusting','is-reforming');el('privateFace').classList.remove('hidden');el('secretFace').classList.add('hidden');card.dataset.theme=String(turn%6);el('frontLabel').textContent='PLAYER '+(turn+1)+' · PRIVATE ROLE';el('revealBtn').innerHTML='TAP TO REVEAL<span>ONLY THE CURRENT PLAYER SHOULD LOOK</span>';el('revealProgress').style.width=(turn/playerCount*100)+'%';el('revealCount').textContent='PLAYER '+(turn+1)+' OF '+playerCount;shown=false}
+function makeDust(card){const rect=card.getBoundingClientRect();const count=620;const colors=['#c7b5ff','#ff91bd','#75eadb','#ffe0a0','#ffffff','#8ab7ff'];for(let i=0;i<count;i++){const x=rect.left+Math.random()*rect.width,y=rect.top+Math.random()*rect.height;const p=document.createElement('i');p.className='dust-particle';p.style.left=x+'px';p.style.top=y+'px';p.style.setProperty('--dx',((Math.random()-.5)*Math.max(260,rect.width*1.25))+'px');p.style.setProperty('--dy',((Math.random()-.5)*Math.max(300,rect.height*1.25))+'px');p.style.setProperty('--cx',(rect.left+rect.width/2-x)+'px');p.style.setProperty('--cy',(rect.top+rect.height/2-y)+'px');p.style.setProperty('--dust-color',colors[i%colors.length]);document.body.appendChild(p);p.addEventListener('animationend',()=>p.remove(),{once:true})}}
+function toggleReveal(){const card=el('revealCard');if(!shown){if(card.classList.contains('is-dusting'))return;const r=roles[turn];makeDust(card);card.classList.remove('is-reforming');card.classList.add('is-dusting');setTimeout(()=>{el('roleIcon').textContent=r.imposter?'🕵️':'🎯';el('roleLabel').textContent=r.imposter?'YOU ARE THE IMPOSTER':'YOUR SECRET WORD';el('roleWord').textContent=r.imposter?'IMPOSTER':secret.word;el('roleHint').textContent=r.imposter?secret.hint:'Keep this word secret. Give natural clues, but never say the word.';el('privateFace').classList.add('hidden');el('secretFace').classList.remove('hidden');card.classList.remove('is-dusting');void card.offsetWidth;card.classList.add('is-reforming');shown=true},1250)}else{turn++;if(turn>=playerCount)beginDiscussion();else renderReveal()}}
+function enableTilt(){const card=el('revealCard');if(!card)return;const apply=(x,y)=>{card.style.setProperty('--tilt-x',(-y*5)+'deg');card.style.setProperty('--tilt-y',(x*5)+'deg')};window.addEventListener('deviceorientation',e=>{if(e.beta==null||e.gamma==null)return;apply(Math.max(-1,Math.min(1,e.gamma/35)),Math.max(-1,Math.min(1,(e.beta-45)/35)))},{passive:true});card.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=card.getBoundingClientRect();apply(((e.clientX-r.left)/r.width-.5)*2,((e.clientY-r.top)/r.height-.5)*2)});card.addEventListener('pointerleave',()=>apply(0,0));}
+
 function beginDiscussion(){timer=Number(el('duration').value);const total=timer;el('timerNote').textContent='VOTING UNLOCKS WHEN THE TIMER ENDS';el('lockedVoteBtn').disabled=true;el('lockedVoteBtn').textContent='🔒 VOTING LOCKED';el('lockedVoteBtn').onclick=null;el('timer').textContent=formatTime(timer);el('timerProgress').style.width='100%';el('lockedVoteBtn').disabled=true;show('discussion');startTimer(total)}
 function formatTime(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function unlockVoting(){clearInterval(interval);running=false;timer=0;el('timer').textContent='00:00';el('timerProgress').style.width='0%';el('timerNote').textContent='TIME IS UP · VOTING STARTS NOW';el('lockedVoteBtn').disabled=false;el('lockedVoteBtn').textContent='TIME COMPLETE';setTimeout(startVoting,1200)}
@@ -275,5 +310,5 @@ function chooseVote(i){vote=i;roles.forEach((r,j)=>el('v'+j).classList.toggle('s
 function submitVote(){if(vote<0)return;const target=roles[vote],imposters=roles.filter(r=>r.imposter),caught=target.imposter;el('resultSub').textContent=caught?'You identified an imposter!':'The imposter escaped suspicion.';el('resultCard').innerHTML='<div class="resultbox"><div class="label">YOUR GROUP VOTED FOR</div><h3>PLAYER '+target.player+'</h3><p class="sub">'+(caught?'Correct — this player was an imposter.':'Not an imposter. The group was fooled.')+'</p></div><div class="resultbox"><div class="label">THE SECRET WORD</div><h3>'+secret.word+'</h3><p class="sub">Category: '+secret.category+'</p></div><div class="resultbox"><div class="label">IMPOSTER'+(imposters.length>1?'S':'')+'</div><h3>'+imposters.map(r=>'PLAYER '+r.player).join(' & ')+'</h3><p class="sub">'+(caught?'An imposter was caught!':'They stayed undercover this round.')+'</p></div><div class="hint">🎭 Want a rematch? Change the categories or player count and play again.</div>';show('results')}
 function playAgain(){startGame()}
 function backToSetup(){clearInterval(interval);running=false;show('setup')}
-renderPlayers();renderCats();
+renderPlayers();renderCats();enableTilt();
 </script></body></html>
