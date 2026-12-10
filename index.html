@@ -521,7 +521,31 @@ function majorityReveal(){const q=miniData.questions[miniData.q],counts={};miniD
 // REACTION DUEL — five valid trials per player; early taps are recorded as false starts and trial repeats.
 function startReaction(){miniData={player:1,attempt:1,valid:[],falseStarts:Array(miniPlayersCount).fill(0),phase:'ready'};reactionReady()}
 function reactionReady(){miniData.phase='ready';miniEl('miniTimerPanel').classList.add('hidden');miniSet('Player '+miniData.player+' · Attempt '+miniData.attempt+'/5','Tap READY. A random wait begins. Tap only when the screen turns green. Early taps count as false starts and restart this attempt.','REACTION DUEL');miniEl('miniChoices').innerHTML='';miniSetAction('READY',reactionAction)}
-function reactionAction(){if(miniData.phase==='ready'){miniData.phase='wait';miniSet('WAIT… DO NOT TAP','The GO signal can appear at any moment. Tap during this phase = false start.','REACTION DUEL · WAIT');miniSetAction('WAIT — DO NOT TAP',reactionAction);miniWait=setTimeout(()=>{if(miniData.phase!=='wait')return;miniData.phase='go';miniData.started=performance.now();miniEl('miniPlay').style.borderColor='#43ef9c';miniSet('🟢 GO! TAP NOW!','Tap the button as quickly as possible.','REACTION DUEL · GO');miniSetAction('TAP NOW!',reactionAction)},1500+Math.random()*3000);return}if(miniData.phase==='wait'){clearTimeout(miniWait);miniWait=null;miniData.falseStarts[miniData.player-1]++;miniData.phase='false';miniEl('miniPlay').style.borderColor='';miniSet('FALSE START!','Too early. This attempt does not count. Take a breath and try again.','REACTION DUEL');miniSetAction('RETRY ATTEMPT',()=>reactionReady());return}if(miniData.phase==='go'){const ms=Math.round(performance.now()-miniData.started);miniData.valid.push({player:miniData.player,time:ms});miniData.attempt++;miniData.phase='recorded';miniEl('miniPlay').style.borderColor='';if(miniData.attempt<=5){miniSet('Reaction: '+ms+' ms','Recorded. Ready for the next attempt?','REACTION DUEL');miniSetAction('NEXT ATTEMPT',reactionReady)}else{const mine=miniData.valid.filter(x=>x.player===miniData.player).map(x=>x.time);const avg=Math.round(mine.reduce((a,b)=>a+b,0)/mine.length);miniData.averages=miniData.averages||[];miniData.averages.push({player:miniData.player,average:avg,best:Math.min(...mine),falseStarts:miniData.falseStarts[miniData.player-1]});if(miniData.player<miniPlayersCount){miniData.player++;miniData.attempt=1;miniSet('Player '+(miniData.player-1)+' finished','Average: '+avg+' ms. Pass the phone to Player '+miniData.player+'.','REACTION DUEL');miniSetAction('NEXT PLAYER',reactionReady)}else{const rank=miniData.averages.slice().sort((a,b)=>a.average-b.average);miniFinish('Reaction Duel results ⚡','<h3>Leaderboard — lowest average wins</h3>'+rank.map((x,i)=>'<p class="sub">'+(i+1)+'. Player '+x.player+' — '+x.average+' ms average · best '+x.best+' ms · false starts '+x.falseStarts+'</p>').join('')+'<p class="sub">Five valid attempts per player. False starts did not count as attempts.</p>')}}}
+function reactionAction(){
+ if(miniData.phase==='ready'){
+  miniData.phase='wait';miniSet('WAIT… DO NOT TAP','The GO signal can appear at any moment. Tap during this phase = false start.','REACTION DUEL · WAIT');miniSetAction('WAIT — DO NOT TAP',reactionAction);
+  miniWait=setTimeout(()=>{if(miniData.phase!=='wait')return;miniData.phase='go';miniData.started=performance.now();miniEl('miniPlay').style.borderColor='#43ef9c';miniSet('🟢 GO! TAP NOW!','Tap the button as quickly as possible.','REACTION DUEL · GO');miniSetAction('TAP NOW!',reactionAction)},1500+Math.random()*3000);
+  return;
+ }
+ if(miniData.phase==='wait'){
+  clearTimeout(miniWait);miniWait=null;miniData.falseStarts[miniData.player-1]++;miniData.phase='false';miniEl('miniPlay').style.borderColor='';miniSet('FALSE START!','Too early. This attempt does not count. Take a breath and try again.','REACTION DUEL');miniSetAction('RETRY ATTEMPT',reactionReady);return;
+ }
+ if(miniData.phase==='go'){
+  const ms=Math.round(performance.now()-miniData.started);miniData.valid.push({player:miniData.player,time:ms});miniData.attempt++;miniData.phase='recorded';miniEl('miniPlay').style.borderColor='';
+  if(miniData.attempt<=5){
+   miniSet('Reaction: '+ms+' ms','Recorded. Ready for the next attempt?','REACTION DUEL');miniSetAction('NEXT ATTEMPT',reactionReady);
+  }else{
+   const mine=miniData.valid.filter(x=>x.player===miniData.player).map(x=>x.time);const avg=Math.round(mine.reduce((a,b)=>a+b,0)/mine.length);miniData.averages=miniData.averages||[];miniData.averages.push({player:miniData.player,average:avg,best:Math.min(...mine),falseStarts:miniData.falseStarts[miniData.player-1]});
+   if(miniData.player<miniPlayersCount){
+    miniData.player++;miniData.attempt=1;miniSet('Player '+(miniData.player-1)+' finished','Average: '+avg+' ms. Pass the phone to Player '+miniData.player+'.','REACTION DUEL');miniSetAction('NEXT PLAYER',reactionReady);
+   }else{
+    const rank=miniData.averages.slice().sort((a,b)=>a.average-b.average);
+    const html='<h3>Leaderboard — lowest average wins</h3>'+rank.map((x,i)=>'<p class="sub">'+(i+1)+'. Player '+x.player+' — '+x.average+' ms average · best '+x.best+' ms · false starts '+x.falseStarts+'</p>').join('')+'<p class="sub">Five valid attempts per player. False starts did not count as attempts.</p>';
+    miniFinish('Reaction Duel results ⚡',html);
+   }
+  }
+ }
+}
 function renderPlayers(){el('playerCount').textContent=playerCount;el('playerGrid').innerHTML=Array.from({length:playerCount},(_,i)=>'<div class="player-tile"><b>PLAYER '+(i+1)+'</b><span>Ready to play</span></div>').join('')}
 function changePlayers(n){playerCount=Math.max(3,Math.min(12,playerCount+n));renderPlayers()}
 function renderCats(){el('categories').innerHTML=Object.keys(BANK).map(c=>'<button class="chip '+(selectedCats.has(c)?'on':'')+'" onclick="toggleCat(\''+c+'\')">'+(selectedCats.has(c)?'<span class="tick">✓</span>':'')+c+'</button>').join('');el('categoryStatus').textContent=selectedCats.size+' categor'+(selectedCats.size===1?'y':'ies')+' selected'}
