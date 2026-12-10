@@ -246,12 +246,25 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;ba
 @keyframes handoffIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#revealCard.is-dusting,#revealCard.is-reforming,.dust-particle,.handoff-banner{animation-duration:.01ms!important}}
 
-</style>
+.game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:18px 0 28px}.game-tile{position:relative;min-height:205px;text-align:left;padding:18px;border-radius:22px;border:1px solid #303b5d;background:linear-gradient(145deg,rgba(28,37,64,.88),rgba(13,19,37,.94));color:var(--text);display:flex;flex-direction:column;align-items:flex-start;gap:10px;overflow:hidden;box-shadow:0 16px 38px #0003;transition:transform .22s,border-color .22s,box-shadow .22s}.game-tile:active{transform:scale(.98)}.game-tile:hover{transform:translateY(-3px);border-color:#8f7de0}.game-tile.featured{background:linear-gradient(145deg,rgba(89,65,145,.58),rgba(15,24,46,.97));border-color:#9e83ed}.game-icon{font-size:34px;line-height:1}.game-icon.large{font-size:56px;margin:8px}.game-status{font:9px 'DM Mono';letter-spacing:1px;border-radius:30px;padding:6px 8px}.game-status.live{color:#8af0d8;background:#65e6d21c;border:1px solid #65e6d255}.game-status.soon{color:#c2b5ff;background:#a58aff18;border:1px solid #a58aff44}.game-tile b{font-size:19px}.game-tile small{font-size:12px;line-height:1.5;color:var(--muted);min-height:36px}.game-tile i{font:10px 'DM Mono';font-style:normal;color:var(--cyan);letter-spacing:1px;margin-top:auto}.coming-card{text-align:center;padding:34px 22px}.coming-orbit{font-size:38px;margin-bottom:10px;color:var(--purple)}@media(max-width:420px){.game-grid{gap:9px}.game-tile{padding:14px;min-height:210px}.game-tile b{font-size:16px}.game-tile small{font-size:11px}}</style>
 </head>
 <body><main class="app">
-<header class="top"><div class="brand"><div class="logo">◈</div> IMPOSTER</div><div class="pill">PARTY MODE · 3–12</div></header>
+<header class="top"><div class="brand"><div class="logo">◈</div> PARTY ARCADE</div><div class="pill">PARTY MODE · 3–12</div></header>
 
-<section id="setup" class="screen active">
+<section id="home" class="screen active">
+<div class="hero"><div class="eyebrow">THE PARTY STARTS HERE</div><h1>CHOOSE YOUR<br><span class="gradient">GAME NIGHT.</span></h1><p class="sub">Quick party games, bold challenges and unforgettable chaos. Pick a game and play together.</p></div>
+<div class="game-grid">
+<button class="game-tile featured" onclick="openGame('imposter')"><span class="game-icon">🕵️</span><span class="game-status live">PLAY NOW</span><b>Imposter</b><small>One secret word. One hidden imposter. Can you find them?</small><i>PLAY GAME ↗</i></button>
+<button class="game-tile" onclick="openGame('truth')"><span class="game-icon">🎭</span><span class="game-status soon">COMING SOON</span><b>Truth or Dare</b><small>Choose truth, take a dare, and keep the group laughing.</small><i>OPEN GAME ↗</i></button>
+<button class="game-tile" onclick="openGame('bottle')"><span class="game-icon">🍾</span><span class="game-status soon">COMING SOON</span><b>Spin the Bottle</b><small>Let the spinning bottle decide who gets the spotlight.</small><i>OPEN GAME ↗</i></button>
+<button class="game-tile" onclick="openGame('spy')"><span class="game-icon">🔎</span><span class="game-status soon">COMING SOON</span><b>Secret Spy</b><small>Ask clever questions and expose the undercover agent.</small><i>OPEN GAME ↗</i></button>
+<button class="game-tile" onclick="openGame('mimic')"><span class="game-icon">🎬</span><span class="game-status soon">COMING SOON</span><b>Mime Masters</b><small>Act without words while your team races against time.</small><i>OPEN GAME ↗</i></button>
+<button class="game-tile" onclick="openGame('word')"><span class="game-icon">🧠</span><span class="game-status soon">COMING SOON</span><b>Word Rush</b><small>Connect clues, beat the clock and avoid forbidden words.</small><i>OPEN GAME ↗</i></button>
+<button class="game-tile" onclick="openGame('majority')"><span class="game-icon">👥</span><span class="game-status soon">COMING SOON</span><b>Majority Rules</b><small>Guess what the group will choose. Think like your friends.</small><i>OPEN GAME ↗</i></button>
+<button class="game-tile" onclick="openGame('reaction')"><span class="game-icon">⚡</span><span class="game-status soon">COMING SOON</span><b>Reaction Duel</b><small>Stay sharp. Tap at the right moment and beat everyone.</small><i>OPEN GAME ↗</i></button>
+</div></section>
+<section id="coming" class="screen"><div class="hero"><div class="eyebrow">NEW GAME IN PROGRESS</div><div class="game-icon large" id="comingIcon">🎮</div><h1 id="comingTitle">GAME TITLE</h1><p class="sub" id="comingDesc"></p></div><div class="card coming-card"><div class="coming-orbit">✦</div><div class="eyebrow">COMING SOON</div><h2>Developing this game</h2><p class="sub">This game is being designed as a unique experience. Expected development time: <b>1–2 days</b>.</p><span class="pill">NOT PLAYABLE YET</span></div><button class="btn primary" onclick="show('home')">← BACK TO ALL GAMES</button></section>
+<section id="setup" class="screen">
  <div class="hero"><div class="eyebrow">A secret is hiding among you</div><h1>WHO'S THE<br><span class="gradient">IMPOSTER?</span></h1><p class="sub">One word. Different secrets. Can your group spot the player who doesn't know?</p></div>
  <div class="card"><h2>01 / Player count</h2><p class="desc">No names or personal details. Just pass the phone in number order.</p>
   <div class="counter"><button onclick="changePlayers(-1)" aria-label="Decrease players">−</button><div><div class="count" id="playerCount">4</div><div class="muted" style="font-size:10px;text-align:center">PLAYERS</div></div><button onclick="changePlayers(1)" aria-label="Increase players">＋</button></div>
@@ -316,6 +329,10 @@ const BANK={
 
 let playerCount=4,selectedCats=new Set(['General']),roles=[],secret=null,turn=0,shown=false,vote=-1,timer=180,interval=null,running=false;
 const el=id=>document.getElementById(id);
+function openGame(id){
+if(id==='imposter'){show('setup');return}
+const games={truth:['🎭','TRUTH OR DARE','Choose between a revealing truth and a bold, funny dare.'],bottle:['🍾','SPIN THE BOTTLE','A spinning bottle picks the next player for a surprise challenge.'],spy:['🔎','SECRET SPY','Find the undercover agent through smart questions and careful deductions.'],mimic:['🎬','MIME MASTERS','Act out a secret prompt while your teammates race to guess it.'],word:['🧠','WORD RUSH','Describe, connect and guess words before the countdown ends.'],majority:['👥','MAJORITY RULES','Predict the most popular answer in your group.'],reaction:['⚡','REACTION DUEL','Test your reflexes in a fast head-to-head tapping challenge.']};
+const g=games[id];if(!g)return;el('comingIcon').textContent=g[0];el('comingTitle').textContent=g[1];el('comingDesc').textContent=g[2];show('coming');}
 function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));el(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
 function renderPlayers(){el('playerCount').textContent=playerCount;el('playerGrid').innerHTML=Array.from({length:playerCount},(_,i)=>'<div class="player-tile"><b>PLAYER '+(i+1)+'</b><span>Ready to play</span></div>').join('')}
 function changePlayers(n){playerCount=Math.max(3,Math.min(12,playerCount+n));renderPlayers()}
