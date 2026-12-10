@@ -154,6 +154,40 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;ba
 }
 #roleResultCard #passBtn span{color:#8ce9df!important;opacity:1!important}
 
+
+/* Apply readable dark glass styling to BOTH private and revealed cards */
+#revealCard,#roleResultCard{
+  color:#f8faff!important;
+  background:
+    linear-gradient(145deg,rgba(19,27,49,.96),rgba(10,17,34,.94)) padding-box,
+    linear-gradient(120deg,#a58aff,#65e6d2,#ff709b,#ffd47c,#a58aff) border-box!important;
+  background-size:100% 100%,250% 250%!important;
+  border:1.5px solid transparent!important;
+  box-shadow:0 24px 70px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.16),0 0 28px rgba(101,230,210,.12)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(140%)!important;
+  backdrop-filter:blur(24px) saturate(140%)!important;
+}
+#revealCard:before,#roleResultCard:before{opacity:.22!important}
+#revealCard .rolelabel,#roleResultCard #roleLabel{
+  color:#78eadc!important;opacity:1!important;font-weight:700!important;
+  letter-spacing:3px!important;text-shadow:0 0 14px rgba(101,230,210,.28)!important;
+}
+#revealCard .roleword,#roleResultCard #roleWord{
+  color:#fff!important;opacity:1!important;font-weight:800!important;
+  text-shadow:0 3px 22px rgba(165,138,255,.42)!important;
+}
+#revealCard .sub,#roleResultCard #roleHint{
+  color:#c4cde0!important;opacity:1!important;font-weight:500!important;line-height:1.7!important;
+}
+#revealCard .big,#roleResultCard #roleIcon{color:#fff!important;filter:drop-shadow(0 0 14px rgba(165,138,255,.45))}
+#revealCard #revealBtn,#roleResultCard #passBtn{
+  color:#f8faff!important;
+  background:linear-gradient(110deg,rgba(101,230,210,.16),rgba(75,157,255,.19))!important;
+  border:1px solid rgba(120,234,220,.72)!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.14)!important;
+}
+#revealCard #revealBtn span,#roleResultCard #passBtn span{color:#8ce9df!important;opacity:1!important}
+
 </style>
 </head>
 <body><main class="app">
